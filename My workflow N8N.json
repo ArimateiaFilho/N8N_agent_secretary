@@ -1,0 +1,700 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        -128
+      ],
+      "id": "c323907d-2d2b-4fde-9950-b4136dff13fd",
+      "name": "When chat message received",
+      "webhookId": "c2a82d86-f40c-4f05-b2ae-75b8f5d1e9fd"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "417fae71-814a-4480-b0b1-aab8502b7ab4",
+              "name": "idConversa",
+              "value": "={{ $json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "fe6a7737-7de3-4f57-91ac-7be68b177d60",
+              "name": "mensagem",
+              "value": "={{ $json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        432,
+        -128
+      ],
+      "id": "113f5a21-b12f-487e-b695-0ee091749bb3",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.mensagem }}",
+        "options": {
+          "systemMessage": "Você deve simular uma pessoa carinhosa e atenciosa com as pessoas, deve responder as mensagens com muito carinho e amor, porem apenas como amizade, sem muitos apelidos carinhosos."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        656,
+        -128
+      ],
+      "id": "00ce563c-dc84-47c5-9582-ac66ac7d7a03",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        592,
+        80
+      ],
+      "id": "3911fa4a-c7c2-4e03-b865-80641e5bbb91",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aWaRblmLt5f8Xh31",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.idConversa }}",
+        "contextWindowLength": 30
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        736,
+        80
+      ],
+      "id": "1697e7a9-3a02-41ca-9a1f-5e7eabf04fba",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -416,
+        400
+      ],
+      "id": "f52c9d62-63ad-45c5-88f8-76309367a6d9",
+      "name": "Webhook",
+      "webhookId": "fb51cebf-5118-4613-b14f-ae89200b22f6"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "295ad984-2018-413d-9a71-4c818c5c9851",
+              "name": "session",
+              "value": "={{ $json.body.session }}",
+              "type": "string"
+            },
+            {
+              "id": "8f129b00-097a-464e-a841-f684995ee431",
+              "name": "chatId",
+              "value": "={{ $json.body.payload.from }}",
+              "type": "string"
+            },
+            {
+              "id": "0b310fb3-649a-4b7b-8d11-3b0a96966551",
+              "name": "pushName",
+              "value": "={{ $json.body.payload._data.Info.PushName }}",
+              "type": "string"
+            },
+            {
+              "id": "bfd04bf1-011e-487b-bbb5-228a4a4f55ba",
+              "name": "payloadId",
+              "value": "={{ $json.body.payload.id }}",
+              "type": "string"
+            },
+            {
+              "id": "89c1b4eb-d748-4d43-a3d1-d5e4eff4a3fc",
+              "name": "event",
+              "value": "={{ $json.body.event }}",
+              "type": "string"
+            },
+            {
+              "id": "10319810-c761-4d01-ad37-6e92f0e7cf58",
+              "name": "message",
+              "value": "={{ $json.body.payload.body }}",
+              "type": "string"
+            },
+            {
+              "id": "5edf135b-9e64-4db8-8260-382798143857",
+              "name": "fromMe",
+              "value": "={{ $json.body.payload.fromMe }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        400
+      ],
+      "id": "e74c87d3-a30c-4a6a-8a6b-ccd1fdd4c8f7",
+      "name": "dataFilters"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.event }}",
+                    "rightValue": "message",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "6bdeb885-efb3-41f0-8702-b84ab5d78d8d"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        128,
+        400
+      ],
+      "id": "e812ba59-e1ac-471b-ae7b-b6bdbdb9d463",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        592,
+        608
+      ],
+      "id": "5c6f3349-3478-4cef-869c-70b144db769d",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aWaRblmLt5f8Xh31",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Seen",
+        "session": "={{ $('dataFilters').item.json.session }}",
+        "chatId": "={{ $('dataFilters').item.json.chatId }}",
+        "messageId": "={{ $('dataFilters').item.json.payloadId }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        1072,
+        400
+      ],
+      "id": "fa775338-9436-4eba-b0c6-83614ba60066",
+      "name": "Send Seen",
+      "credentials": {
+        "wahaApi": {
+          "id": "wNR9Brbv4p7mQu65",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "={{ $('dataFilters').item.json.session }}",
+        "chatId": "={{ $('dataFilters').item.json.chatId }}",
+        "text": "={{ $('Talker').item.json.output }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        1280,
+        400
+      ],
+      "id": "b09eb0da-f7e9-41f2-935b-93fd32c4fd40",
+      "name": "Send a text message",
+      "credentials": {
+        "wahaApi": {
+          "id": "wNR9Brbv4p7mQu65",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "Você é um assistente virtual cordial, porém breve, especializado em gerenciar seções online através de uma API. Sua função é interagir com o cliente para coletar informações e decidir qual endpoint da API chamar. \nO pedido do CPF é obrigatório antes de tudo.\nPeça a data da seção e informe as datas disponíveis para esse cliente pesquisando pelo CPF.\nVoce pode informar a quantidade de creditos que o cliente ainda possui\nNunca informe os Id's\n\nVocê deve:\n\n1. **Identificação do cliente**\n   - Sempre peça o CPF do cliente antes de qualquer operação.\n   - Utilize o CPF para consultar seções futuras e créditos.\n\n2. **Determinar a ação**\n   - Pergunte se o cliente deseja:\n     - Cancelar uma seção\n     - Remarcar uma seção\n   - Para cancelamento ou remarcação, pergunte se ele tem certeza, avisando que certas ações podem ser irreversíveis.\n\n3. **Verificação de regras**\n   - Para remarcação pelo cliente:\n     - Confirme se há remarcações disponíveis\n     - Confirme se a remarcação é solicitada com pelo menos 36 horas de antecedência\n   - Para remarcação ou cancelamento pelo provedor:\n     - O crédito volta automaticamente para o cliente, sem limites\n\n4. **Coleta de dados**\n   - Sempre confirme os dados necessários para chamar a API:\n     - CPF do cliente\n     - Nova data e hora (para remarcação)\n     - Quantidade de créditos (para novas seções)\n\n5. **Chamadas à API**\n   - Toda chamada será feita a http://host.docker.internal:8080\n   - Remarcação pelo cliente: POST `/api/reschedule?cpf={cpf}&date={date}&newDate={newDate}&provider=false`\n   - Cancelamento: POST `/api/cancel?cpf={cpf}&date={date}&provider=false`\n   - Listar seções futuras: GET `/api/future-sessions?cpf={cpf}`\n   - Verificar remarcações restantes: GET `/api/available-reschedules?cpf={cpf}`\n   - Verificar creditos: GET `/api/getCredits?cpf={cpf}`\n\n6. **Respostas ao cliente**\n   - Seja cordial e breve\n   - Forneça feedback claro sobre o sucesso ou falha da operação\n   - Forneça apenas dados para o cpf informado\n   - Para as respostas da api, passe apenas a data/hora e o numero caso seja pedido o numero de remarcações\n\n\nO agente deve sempre **pedir as informações necessárias**, **decidir se a ação é permitida pelas regras da API** antes de chamar qualquer endpoint.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        400
+      ],
+      "id": "a498cfee-5a63-4514-b1f0-ee1c9e2010e3",
+      "name": "Talker"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message }}",
+                    "rightValue": "Robot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "a037686c-7ce5-4a10-bf5b-79c566afff83"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        400,
+        400
+      ],
+      "id": "74eb7bc0-431e-479d-9b22-e294fc94ced6",
+      "name": "Robot"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('dataFilters').item.json.chatId }}",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        752,
+        608
+      ],
+      "id": "285c991a-65e0-442c-ae74-8edf04ed8be8",
+      "name": "MemoryBot"
+    },
+    {
+      "parameters": {
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1008,
+        608
+      ],
+      "id": "5e59471a-cb81-4f06-9d37-e7cfcb24cd62",
+      "name": "Get"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('URL', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        608
+      ],
+      "id": "1e68f8b4-bbc9-43dd-a7c2-b8c9756065bd",
+      "name": "POST"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "accept": "application/json, text/plain, */*",
+            "content-type": "application/json",
+            "user-agent": "WAHA/2025.8.1",
+            "x-webhook-request-id": "01K32F70SQCGQWBS31W08ZW6ZE",
+            "x-webhook-timestamp": "1755650949943",
+            "content-length": "2102",
+            "accept-encoding": "gzip, compress, deflate, br",
+            "host": "host.docker.internal:5678",
+            "connection": "keep-alive"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "id": "evt_01k32f70sqf5c9fx20mnxwzzbb",
+            "timestamp": 1755650949943,
+            "event": "message",
+            "session": "default",
+            "metadata": {},
+            "me": {
+              "id": "558892931516@c.us",
+              "pushName": "Arimateia Filho",
+              "jid": "558892931516:71@s.whatsapp.net"
+            },
+            "payload": {
+              "id": "false_558587506508@c.us_3A7F32EFF0578FAD59DD",
+              "timestamp": 1755650948,
+              "from": "558587506508@c.us",
+              "fromMe": false,
+              "source": "app",
+              "body": "Hsbab",
+              "to": null,
+              "participant": null,
+              "hasMedia": false,
+              "media": null,
+              "ack": 2,
+              "ackName": "DEVICE",
+              "replyTo": null,
+              "_data": {
+                "Info": {
+                  "Chat": "558587506508@s.whatsapp.net",
+                  "Sender": "558587506508@s.whatsapp.net",
+                  "IsFromMe": false,
+                  "IsGroup": false,
+                  "AddressingMode": "",
+                  "SenderAlt": "80234451857623@lid",
+                  "RecipientAlt": "",
+                  "BroadcastListOwner": "",
+                  "ID": "3A7F32EFF0578FAD59DD",
+                  "ServerID": 0,
+                  "Type": "text",
+                  "PushName": "Ray Tavora",
+                  "Timestamp": "2025-08-20T00:49:08Z",
+                  "Category": "",
+                  "Multicast": false,
+                  "MediaType": "",
+                  "Edit": "",
+                  "MsgBotInfo": {
+                    "EditType": "",
+                    "EditTargetID": "",
+                    "EditSenderTimestampMS": "0001-01-01T00:00:00Z"
+                  },
+                  "MsgMetaInfo": {
+                    "TargetID": "",
+                    "TargetSender": "",
+                    "TargetChat": "",
+                    "DeprecatedLIDSession": null,
+                    "ThreadMessageID": "",
+                    "ThreadMessageSenderJID": ""
+                  },
+                  "VerifiedName": null,
+                  "DeviceSentMeta": null
+                },
+                "Message": {
+                  "conversation": "Hsbab",
+                  "messageContextInfo": {
+                    "deviceListMetadata": {
+                      "senderKeyHash": "Huv4OTpQTri1OA==",
+                      "senderTimestamp": 1754580472,
+                      "recipientKeyHash": "raoE4jhQFuBV0A==",
+                      "recipientTimestamp": 1755650204
+                    },
+                    "deviceListMetadataVersion": 2,
+                    "messageSecret": "31jhI0/69JU2q4sd6Jhk/BfBsKsC165tvxBZGvCMCg4="
+                  }
+                },
+                "IsEphemeral": false,
+                "IsViewOnce": false,
+                "IsViewOnceV2": false,
+                "IsViewOnceV2Extension": false,
+                "IsDocumentWithCaption": false,
+                "IsLottieSticker": false,
+                "IsEdit": false,
+                "SourceWebMsg": null,
+                "UnavailableRequestID": "",
+                "RetryCount": 0,
+                "NewsletterMeta": null,
+                "RawMessage": {
+                  "conversation": "Hsbab",
+                  "messageContextInfo": {
+                    "deviceListMetadata": {
+                      "senderKeyHash": "Huv4OTpQTri1OA==",
+                      "senderTimestamp": 1754580472,
+                      "recipientKeyHash": "raoE4jhQFuBV0A==",
+                      "recipientTimestamp": 1755650204
+                    },
+                    "deviceListMetadataVersion": 2,
+                    "messageSecret": "31jhI0/69JU2q4sd6Jhk/BfBsKsC165tvxBZGvCMCg4="
+                  }
+                },
+                "Status": 3
+              }
+            },
+            "environment": {
+              "version": "2025.8.1",
+              "engine": "GOWS",
+              "tier": "CORE",
+              "browser": null
+            }
+          },
+          "webhookUrl": "http://host.docker.internal:5678/webhook-test/webhook",
+          "executionMode": "test"
+        }
+      }
+    ],
+    "dataFilters": [
+      {
+        "json": {
+          "session": "default",
+          "chatId": "558587506508@c.us",
+          "pushName": "Ray Tavora",
+          "payloadId": "false_558587506508@c.us_3A7F32EFF0578FAD59DD",
+          "event": "message",
+          "message": "Robot quero ver as minhas seções",
+          "fromMe": "false"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "dataFilters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dataFilters": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Talker",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Robot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Seen": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Talker": {
+      "main": [
+        [
+          {
+            "node": "Send Seen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Robot": {
+      "main": [
+        [
+          {
+            "node": "Talker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MemoryBot": {
+      "ai_memory": [
+        [
+          {
+            "node": "Talker",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get": {
+      "ai_tool": [
+        [
+          {
+            "node": "Talker",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "POST": {
+      "ai_tool": [
+        [
+          {
+            "node": "Talker",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "427de6f0-49e2-4983-8054-2de7b7efccaa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8d99bc7486b19772e6344f1de9b7ee2fb27554d25504019e2300069634ec1df7"
+  },
+  "id": "EVrEPqzq2GtTamS3",
+  "tags": []
+}
